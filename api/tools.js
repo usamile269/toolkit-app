@@ -1,11 +1,39 @@
-const { put, list, del } = require('@vercel/blob');
+const { put, list } = require('@vercel/blob');
 
-// Versioned storage: every save writes a NEW file (data/v<ts>.json) and reads
-// pick the newest by uploadedAt. (Overwriting one fixed URL left the public
-// CDN cache serving stale content to the function's own fetch.)
+// Tools + site settings storage on Vercel Blob.
+// Each save writes a NEW versioned file data/v<timestamp>.json holding
+// { tools: [...], settings: {...} } — reads pick the newest version and fall
+// back to older ones, so a just-written version that is not visible yet never
+// makes the site look empty.
 const PREFIX = 'data/v';
 
-async function readTools() {
+const isUrl = s => /^https?:\/\//i.test(String(s || ''));
+
+function cleanTools(arr) {
+  return (Array.isArray(arr) ? arr : []).slice(0, 200).map(t => ({
+    id: String(t.id || ('tool-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7))),
+    name: String(t.name || '').slice(0, 60),
+    desc: String(t.desc || '').slice(0, 160),
+    cat: String(t.cat || 'Tools').slice(0, 30),
+    emoji: String(t.emoji || '🧰').slice(0, 8),
+    img: isUrl(t.img) ? String(t.img).slice(0, 500) : '',
+    url: isUrl(t.url) ? String(t.url).slice(0, 1000) : '',
+    addedAt: Number(t.addedAt) || Date.now()
+  })).filter(t => t.name && t.url);
+}
+
+function cleanSettings(s) {
+  s = s || {};
+  const u = v => isUrl(v) ? String(v).slice(0, 1000) : '';
+  return {
+    bgVideo: u(s.bgVideo),
+    bgImage: u(s.bgImage),
+    whatsapp: u(s.whatsapp),
+    telegram: u(s.telegram)
+  };
+}
+
+async function readAll() {
   try {
     const { blobs } = await list({ prefix: PREFIX });
     if (blobs && blobs.length) {
@@ -15,47 +43,45 @@ async function readTools() {
           const r = await fetch(b.url, { cache: 'no-store' });
           if (r.ok) {
             const d = await r.json();
-            return Array.isArray(d.tools) ? d.tools : [];
+            return {
+              tools: cleanTools(d.tools),
+              settings: cleanSettings(d.settings)
+            };
           }
         } catch (e) {}
       }
     }
-    return [];
-  } catch (e) { return []; }
+    return { tools: [], settings: cleanSettings(null) };
+  } catch (e) {
+    return { tools: [], settings: cleanSettings(null) };
+  }
 }
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {
-    return res.status(200).json({ tools: await readTools() });
+    const data = await readAll();
+    return res.status(200).json(data);
   }
   if (req.method === 'POST') {
-    if (!process.env.ADMIN_KEY) return res.status(503).json({ error: 'ADMIN_KEY not set' });
-    if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return res.status(401).json({ error: 'Wrong admin key' });
+    const adminKey = process.env.ADMIN_KEY;
+    if (!adminKey) return res.status(500).json({ error: 'ADMIN_KEY is not set on the server' });
+    if (req.headers['x-admin-key'] !== adminKey) return res.status(401).json({ error: 'Unauthorized' });
     let body = req.body;
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-    if (body && body.verify) return res.status(200).json({ ok: true });
-    const clean = (Array.isArray(body && body.tools) ? body.tools : []).slice(0, 200).map(t => ({
-      id: String(t.id || ('tool-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7))),
-      name: String(t.name || '').slice(0, 60),
-      desc: String(t.desc || '').slice(0, 160),
-      cat: String(t.cat || 'Tools').slice(0, 30),
-      emoji: String(t.emoji || '🧰').slice(0, 8),
-      img: /^https?:\/\//i.test(String(t.img || '')) ? String(t.img).slice(0, 500) : '',
-      url: /^https?:\/\//i.test(String(t.url || '')) ? String(t.url).slice(0, 1000) : '',
-      addedAt: Number(t.addedAt) || Date.now()
-    })).filter(t => t.name && t.url);
-    await put(PREFIX + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.json', JSON.stringify({ tools: clean }), { access: 'public', addRandomSuffix: false, contentType: 'application/json' });
-    // prune old versions, keep the newest 3
-    try {
-      const { blobs } = await list({ prefix: PREFIX });
-      if (blobs && blobs.length > 3) {
-        const sorted = blobs.slice().sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-        const stale = sorted.slice(3).map(b => b.url);
-        if (stale.length) await del(stale);
-      }
-    } catch (e) {}
-    return res.status(200).json({ ok: true, count: clean.length });
+    body = body || {};
+    if (body.verify) return res.status(200).json({ ok: true });
+    const current = await readAll();
+    const next = {
+      tools: Array.isArray(body.tools) ? cleanTools(body.tools) : current.tools,
+      settings: body.settings ? cleanSettings(body.settings) : current.settings
+    };
+    await put(PREFIX + Date.now() + '.json', JSON.stringify(next), {
+      access: 'public',
+      contentType: 'application/json',
+      addRandomSuffix: false
+    });
+    return res.status(200).json({ ok: true, count: next.tools.length });
   }
   return res.status(405).json({ error: 'Method not allowed' });
 };

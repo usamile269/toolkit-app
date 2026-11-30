@@ -104,6 +104,26 @@
     </div>
 
     <div class="panel">
+      <h2>Site look — background & join links</h2>
+      <label for="sBgVideo">Background video URL (plays behind the tools)</label>
+      <input id="sBgVideo" type="url" placeholder="https://…/background.mp4">
+      <label for="sBgImage">Background picture URL (shows if no video)</label>
+      <input id="sBgImage" type="url" placeholder="https://…/background.jpg">
+      <div class="row2">
+        <div>
+          <label for="sWa">WhatsApp join link</label>
+          <input id="sWa" type="url" placeholder="https://chat.whatsapp.com/…">
+        </div>
+        <div>
+          <label for="sTg">Telegram join link</label>
+          <input id="sTg" type="url" placeholder="https://t.me/…">
+        </div>
+      </div>
+      <button class="btn-white" id="lookBtn">Save look</button>
+      <div class="statusline" id="lookStatus"></div>
+    </div>
+
+    <div class="panel">
       <h2 id="formTitle">Add a tool</h2>
       <label for="fName">Tool name *</label>
       <input id="fName" type="text" placeholder="e.g. Image to Link" maxlength="60">
@@ -176,6 +196,9 @@
     const r = await fetch('/api/tools', { cache:'no-store' });
     const d = await r.json();
     tools = Array.isArray(d.tools) ? d.tools : [];
+    const s = d.settings || {};
+    $('sBgVideo').value = s.bgVideo || ''; $('sBgImage').value = s.bgImage || '';
+    $('sWa').value = s.whatsapp || ''; $('sTg').value = s.telegram || '';
     render();
     fetch('/api/status', { cache:'no-store' }).then(r => r.json()).then(s => { statusMap = s.status || {}; render(); }).catch(() => {});
   }
@@ -212,6 +235,19 @@
         '<button class="btn-red" data-act="del" data-i="' + i + '">Delete</button>' +
       '</div></div>').join('') || (tools.length ? '<div style="color:var(--muted); font-size:13px; padding:10px 2px">No tools match your search.</div>' : '');
   }
+  $('lookBtn').addEventListener('click', async () => {
+    $('lookStatus').textContent = 'Saving…';
+    try {
+      await api({ settings: {
+        bgVideo: $('sBgVideo').value.trim(),
+        bgImage: $('sBgImage').value.trim(),
+        whatsapp: $('sWa').value.trim(),
+        telegram: $('sTg').value.trim()
+      }});
+      $('lookStatus').textContent = 'Look saved — live for everyone ✓';
+      toast('Site look saved ✓');
+    } catch(e){ $('lookStatus').textContent = 'Save failed: ' + e.message; toast('Save failed'); }
+  });
   $('admQ').addEventListener('input', render);
   $('list').addEventListener('click', async e => {
     const b = e.target.closest('button[data-act]');
