@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Admin — Toolkit App</title>
+<meta name="theme-color" content="#0c0c0d">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{ --bg:#0c0c0d; --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.07); --border:rgba(255,255,255,.1); --text:#fafafa; --muted:#a1a1aa; --red:#f87171; }
+  body{ background:var(--bg); color:var(--text); font-family:'DM Sans',system-ui,sans-serif; min-height:100vh; }
+  body::before{ content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background: radial-gradient(560px 380px at 12% -6%, rgba(0,149,246,.12), transparent 65%), radial-gradient(640px 420px at 88% 4%, rgba(168,85,247,.09), transparent 65%); }
+  .wrap{ max-width:680px; margin:0 auto; padding:26px 16px 60px; }
+  h1{ font-size:26px; font-weight:900; letter-spacing:.08em; }
+  .sub{ color:var(--muted); font-size:13px; margin-top:5px; }
+  a{ color:#7dd3fc; }
+  .panel{ background:var(--glass); border:1px solid var(--border); border-radius:20px; padding:18px; margin-top:18px; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+  label{ display:block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:13px 0 6px; }
+  label:first-of-type{ margin-top:0; }
+  input{ width:100%; background:rgba(9,9,11,.55); border:1px solid var(--border); border-radius:12px; color:var(--text); font-family:inherit; font-size:15px; padding:12px 14px; outline:none; }
+  input:focus{ border-color:rgba(255,255,255,.3); }
+  .row2{ display:grid; grid-template-columns:86px 1fr; gap:12px; }
+  button{ font-family:inherit; cursor:pointer; border:none; border-radius:12px; font-weight:700; font-size:14px; padding:12px 18px; }
+  .btn-white{ background:#fafafa; color:#09090b; width:100%; margin-top:16px; }
+  .btn-ghost{ background:var(--glass2); color:var(--text); border:1px solid var(--border); padding:8px 12px; font-size:13px; border-radius:10px; }
+  .btn-red{ background:rgba(248,113,113,.12); color:var(--red); border:1px solid rgba(248,113,113,.3); padding:8px 12px; font-size:13px; border-radius:10px; }
+  .err{ color:var(--red); font-size:13px; margin-top:10px; min-height:18px; }
+  .status{ font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.14em; color:var(--muted); margin-top:12px; text-transform:uppercase; }
+  .tool{ display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid rgba(255,255,255,.06); }
+  .tool:last-child{ border-bottom:none; }
+  .tool .em{ font-size:24px; width:42px; height:42px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--glass2); border:1px solid var(--border); border-radius:12px; }
+  .tool .info{ flex:1; min-width:0; }
+  .tool .nm{ font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tool .lk{ font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tool .acts{ display:flex; gap:6px; flex:none; }
+  .tool .acts button{ padding:7px 10px; }
+  .hidden{ display:none !important; }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- gate -->
+  <div id="gate">
+    <h1>ADMIN</h1>
+    <p class="sub">Toolkit App — enter the admin key to manage tools.</p>
+    <div class="panel">
+      <label for="key">Admin key</label>
+      <input id="key" type="password" placeholder="Admin key" autocomplete="current-password">
+      <button class="btn-white" id="unlock">Unlock</button>
+      <div class="err" id="gateErr"></div>
+    </div>
+    <p class="sub" style="margin-top:14px"><a href="/">← Back to site</a></p>
+  </div>
+
+  <!-- manager -->
+  <div id="mgr" class="hidden">
+    <div class="topbar">
+      <div>
+        <h1>TOOLS</h1>
+        <p class="sub">Add a tool and it goes live for everyone.</p>
+      </div>
+      <a href="/" class="btn-ghost" style="text-decoration:none">View site</a>
+    </div>
+
+    <div class="panel">
+      <label for="fName">Tool name *</label>
+      <input id="fName" type="text" placeholder="e.g. Image to Link" maxlength="60">
+      <label for="fDesc">Short description</label>
+      <input id="fDesc" type="text" placeholder="e.g. Upload an image, get a direct link" maxlength="160">
+      <div class="row2">
+        <div>
+          <label for="fEmoji">Emoji</label>
+          <input id="fEmoji" type="text" placeholder="🧰" maxlength="8">
+        </div>
+        <div>
+          <label for="fImg">Card image URL (optional)</label>
+          <input id="fImg" type="url" placeholder="https://…">
+        </div>
+      </div>
+      <label for="fUrl">Tool link *</label>
+      <input id="fUrl" type="url" placeholder="https://…">
+      <button class="btn-white" id="addBtn">Add tool</button>
+      <div class="err" id="formErr"></div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="panel">
+      <div id="list"></div>
+      <div class="sub" id="emptyNote">No tools yet — add your first one above.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const store = {
+    get(){ try { return sessionStorage.getItem('tkapp_key') || ''; } catch(e){ return ''; } },
+    set(v){ try { sessionStorage.setItem('tkapp_key', v); } catch(e){} }
+  };
+  let key = store.get(), tools = [], editingId = null;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  async function api(body){
+    const r = await fetch('/api/tools', { method:'POST', headers:{ 'Content-Type':'application/json', 'x-admin-key': key }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(r.status === 401 ? 'Wrong admin key' : 'Server error ' + r.status);
+    return r.json();
+  }
+  async function load(){
+    const r = await fetch('/api/tools', { cache:'no-store' });
+    const d = await r.json();
+    tools = Array.isArray(d.tools) ? d.tools : [];
+    render();
+  }
+  async function save(){
+    $('status').textContent = 'Saving…';
+    try { await api({ tools }); $('status').textContent = 'Saved — live for everyone ✓'; }
+    catch(e){ $('status').textContent = 'Save failed: ' + e.message; }
+  }
+  function render(){
+    $('emptyNote').style.display = tools.length ? 'none' : 'block';
+    $('list').innerHTML = tools.map((t, i) =>
+      '<div class="tool"><div class="em">' + esc(t.emoji || '🧰') + '</div>' +
+      '<div class="info"><div class="nm">' + esc(t.name) + '</div><div class="lk">' + esc(t.url) + '</div></div>' +
+      '<div class="acts">' +
+        '<button class="btn-ghost" data-act="up" data-i="' + i + '" ' + (i === 0 ? 'disabled' : '') + '>↑</button>' +
+        '<button class="btn-ghost" data-act="down" data-i="' + i + '" ' + (i === tools.length - 1 ? 'disabled' : '') + '>↓</button>' +
+        '<button class="btn-ghost" data-act="edit" data-i="' + i + '">Edit</button>' +
+        '<button class="btn-red" data-act="del" data-i="' + i + '">Delete</button>' +
+      '</div></div>').join('');
+  }
+  $('list').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const i = Number(b.dataset.i), act = b.dataset.act;
+    if (act === 'del'){ tools.splice(i, 1); }
+    else if (act === 'up'){ const t = tools[i]; tools[i] = tools[i-1]; tools[i-1] = t; }
+    else if (act === 'down'){ const t = tools[i]; tools[i] = tools[i+1]; tools[i+1] = t; }
+    else if (act === 'edit'){
+      const t = tools[i];
+      editingId = t.id;
+      $('fName').value = t.name || ''; $('fDesc').value = t.desc || '';
+      $('fEmoji').value = t.emoji || ''; $('fImg').value = t.img || ''; $('fUrl').value = t.url || '';
+      $('addBtn').textContent = 'Save changes';
+      window.scrollTo({ top:0, behavior:'smooth' });
+      return;
+    }
+    render(); save();
+  });
+  $('addBtn').addEventListener('click', async () => {
+    const name = $('fName').value.trim(), url = $('fUrl').value.trim();
+    if (!name || !/^https?:\/\//i.test(url)){ $('formErr').textContent = 'Tool name and a valid link (https://…) are required.'; return; }
+    $('formErr').textContent = '';
+    const data = { name, desc: $('fDesc').value.trim(), emoji: $('fEmoji').value.trim() || '🧰', img: $('fImg').value.trim(), url };
+    if (editingId){
+      const t = tools.find(x => x.id === editingId);
+      if (t) Object.assign(t, data);
+      editingId = null; $('addBtn').textContent = 'Add tool';
+    } else {
+      tools.push(Object.assign({ id: 'tool-' + Date.now() }, data));
+    }
+    $('fName').value = $('fDesc').value = $('fEmoji').value = $('fImg').value = $('fUrl').value = '';
+    render(); save();
+  });
+  async function unlock(k){
+    key = k;
+    try {
+      await api({ verify:true });
+      store.set(key);
+      $('gate').classList.add('hidden');
+      $('mgr').classList.remove('hidden');
+      load();
+    } catch(e){ $('gateErr').textContent = e.message; }
+  }
+  $('unlock').addEventListener('click', () => unlock($('key').value.trim()));
+  $('key').addEventListener('keydown', e => { if (e.key === 'Enter') unlock($('key').value.trim()); });
+  if (key) unlock(key);
+</script>
+</body>
+</html>
