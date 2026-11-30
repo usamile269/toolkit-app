@@ -39,9 +39,11 @@ module.exports = async (req, res) => {
       id: String(t.id || ('tool-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7))),
       name: String(t.name || '').slice(0, 60),
       desc: String(t.desc || '').slice(0, 160),
+      cat: String(t.cat || 'Tools').slice(0, 30),
       emoji: String(t.emoji || '🧰').slice(0, 8),
       img: /^https?:\/\//i.test(String(t.img || '')) ? String(t.img).slice(0, 500) : '',
-      url: /^https?:\/\//i.test(String(t.url || '')) ? String(t.url).slice(0, 1000) : ''
+      url: /^https?:\/\//i.test(String(t.url || '')) ? String(t.url).slice(0, 1000) : '',
+      addedAt: Number(t.addedAt) || Date.now()
     })).filter(t => t.name && t.url);
     await put(PREFIX + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.json', JSON.stringify({ tools: clean }), { access: 'public', addRandomSuffix: false, contentType: 'application/json' });
     // prune old versions, keep the newest 3

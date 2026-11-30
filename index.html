@@ -16,128 +16,144 @@
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   :root{
     --bg:#0c0c0d; --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.07);
-    --border:rgba(255,255,255,.1); --text:#fafafa; --muted:#a1a1aa; --accent:#0095F6;
+    --border:rgba(255,255,255,.1); --text:#fafafa; --muted:#a1a1aa; --green:#22c55e; --red:#f87171;
   }
-  html{ scrollbar-color:#3f3f46 transparent; }
-  body{
-    background:var(--bg); color:var(--text);
-    font-family:'DM Sans',system-ui,sans-serif;
-    min-height:100vh; overflow-x:hidden;
-  }
-  body::before{
-    content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  body{ background:var(--bg); color:var(--text); font-family:'DM Sans',system-ui,sans-serif; min-height:100vh; overflow-x:hidden; }
+  body::before{ content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
     background:
       radial-gradient(560px 380px at 12% -6%, rgba(0,149,246,.13), transparent 65%),
       radial-gradient(640px 420px at 88% 4%, rgba(168,85,247,.1), transparent 65%),
-      radial-gradient(700px 500px at 50% 108%, rgba(34,197,94,.07), transparent 65%);
-  }
-  .wrap{ max-width:680px; margin:0 auto; padding:0 16px 90px; }
+      radial-gradient(700px 500px at 50% 108%, rgba(34,197,94,.07), transparent 65%); }
+  .wrap{ max-width:720px; margin:0 auto; padding:0 16px 96px; }
+  .mono{ font-family:'DM Mono',monospace; }
 
-  /* header */
-  header{ padding:26px 2px 6px; text-align:center; }
-  .brand{ display:inline-flex; align-items:center; gap:7px; font-weight:700; font-size:15px; letter-spacing:.02em; }
-  .brand .tick{ width:17px; height:17px; flex:none; }
-  .logo{
-    width:74px; height:74px; margin:16px auto 12px; border-radius:22px;
-    background:var(--glass2); border:1px solid var(--border);
-    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
-    display:flex; align-items:center; justify-content:center; font-size:36px;
-    box-shadow:0 18px 40px rgba(0,0,0,.45);
-  }
+  /* top bar — dashboard style */
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:18px 2px 4px; }
+  .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand .mark{ width:40px; height:40px; flex:none; border-radius:13px; background:var(--glass2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:20px; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+  .brand .bt{ line-height:1.15; }
+  .brand .bt b{ font-size:15px; font-weight:900; letter-spacing:.04em; display:flex; align-items:center; gap:6px; }
+  .brand .bt span{ font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; letter-spacing:.14em; text-transform:uppercase; }
+  .tick{ width:15px; height:15px; flex:none; }
+  .live{ display:inline-flex; align-items:center; gap:8px; padding:8px 13px; border-radius:999px; background:rgba(34,197,94,.09); border:1px solid rgba(34,197,94,.35); color:#86efac; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.18em; flex:none; }
+  .live i{ width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(34,197,94,.5); animation:pulse 1.8s infinite; }
+  @keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(34,197,94,.45);} 70%{ box-shadow:0 0 0 8px rgba(34,197,94,0);} 100%{ box-shadow:0 0 0 0 rgba(34,197,94,0);} }
+
+  /* hero */
+  .hero{ text-align:center; padding:20px 0 4px; }
+  .hero .logo{ width:74px; height:74px; margin:0 auto 12px; border-radius:22px; background:var(--glass2); border:1px solid var(--border); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); display:flex; align-items:center; justify-content:center; font-size:36px; box-shadow:0 18px 40px rgba(0,0,0,.45); }
   h1{ font-size:40px; font-weight:900; letter-spacing:.14em; line-height:1; }
   .tag{ margin-top:9px; color:var(--muted); font-size:14px; }
-  .count{ margin-top:10px; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.18em; color:var(--muted); text-transform:uppercase; }
-  .count b{ color:var(--text); }
 
-  /* search */
-  .search{
-    position:sticky; top:10px; z-index:20; margin:22px 0 18px;
-    display:flex; align-items:center; gap:10px; padding:0 16px;
-    background:rgba(24,24,27,.72); border:1px solid var(--border); border-radius:16px;
-    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
-    box-shadow:0 12px 30px rgba(0,0,0,.35);
-  }
-  .search svg{ width:18px; height:18px; flex:none; opacity:.55; }
-  .search input{
-    flex:1; background:none; border:none; outline:none; color:var(--text);
-    font-family:inherit; font-size:15px; padding:15px 0;
-  }
+  /* stat cards — dashboard summary style */
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:22px; }
+  .stat{ background:var(--glass); border:1px solid var(--border); border-radius:18px; padding:14px 12px; text-align:center; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+  .stat .v{ font-size:24px; font-weight:900; line-height:1.1; }
+  .stat .v small{ font-size:13px; color:var(--muted); font-weight:500; }
+  .stat .k{ margin-top:4px; font-family:'DM Mono',monospace; font-size:9.5px; letter-spacing:.16em; color:var(--muted); text-transform:uppercase; }
+  @media (max-width:520px){ .stats{ grid-template-columns:repeat(2,1fr); } }
+
+  /* toolbar */
+  .toolbar{ position:sticky; top:10px; z-index:20; margin:20px 0 12px; display:flex; gap:8px; }
+  .search{ flex:1; display:flex; align-items:center; gap:10px; padding:0 15px; background:rgba(24,24,27,.78); border:1px solid var(--border); border-radius:15px; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:0 12px 30px rgba(0,0,0,.35); }
+  .search svg{ width:17px; height:17px; flex:none; opacity:.55; }
+  .search input{ flex:1; min-width:0; background:none; border:none; outline:none; color:var(--text); font-family:inherit; font-size:15px; padding:14px 0; }
   .search input::placeholder{ color:#71717a; }
+  .sel{ background:rgba(24,24,27,.78); border:1px solid var(--border); border-radius:15px; color:var(--text); font-family:'DM Mono',monospace; font-size:12px; padding:0 10px; outline:none; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+  .viewbtn{ width:47px; flex:none; border-radius:15px; background:rgba(24,24,27,.78); border:1px solid var(--border); color:var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+  .viewbtn svg{ width:18px; height:18px; opacity:.85; }
 
-  /* tool cards — screenshot layout, glass skin */
-  .card{
-    display:block; text-decoration:none; color:inherit; margin-bottom:18px;
-    background:var(--glass); border:1px solid var(--border); border-radius:22px;
-    overflow:hidden; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
-    box-shadow:0 16px 36px rgba(0,0,0,.38);
-    transition:transform .16s ease, border-color .16s ease, background .16s ease;
-  }
+  /* category chips */
+  .chips{ display:flex; gap:8px; overflow-x:auto; padding:2px 2px 12px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .fchip{ flex:none; padding:8px 15px; border-radius:999px; background:var(--glass); border:1px solid var(--border); color:var(--muted); font-size:13px; font-weight:700; cursor:pointer; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+  .fchip.on{ background:#fafafa; color:#09090b; border-color:#fafafa; }
+
+  /* tool cards */
+  .card{ display:block; text-decoration:none; color:inherit; margin-bottom:16px; background:var(--glass); border:1px solid var(--border); border-radius:22px; overflow:hidden; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:0 16px 36px rgba(0,0,0,.38); transition:transform .16s ease, border-color .16s ease, background .16s ease; }
   .card:active{ transform:scale(.985); }
   @media (hover:hover){ .card:hover{ transform:translateY(-2px); border-color:rgba(255,255,255,.22); background:var(--glass2); } }
   .card-img{ position:relative; aspect-ratio:16/7.5; background:linear-gradient(135deg,#27272a,#101012); overflow:hidden; }
-  .card-img img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .card-img .fallback{
-    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    font-size:64px; background:
-      radial-gradient(420px 200px at 20% 0%, rgba(0,149,246,.16), transparent 60%),
-      radial-gradient(420px 220px at 85% 100%, rgba(168,85,247,.14), transparent 60%),
-      linear-gradient(135deg,#1c1c1f,#0e0e10);
-  }
-  .chip{
-    position:absolute; top:12px; left:12px; z-index:2;
-    font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.16em;
-    padding:5px 9px; border-radius:999px; color:#e4e4e7;
-    background:rgba(9,9,11,.55); border:1px solid var(--border);
-    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  }
-  .card-bar{
-    display:flex; align-items:center; gap:12px; padding:15px 18px;
-    background:rgba(255,255,255,.03); border-top:1px solid var(--border);
-  }
+  .card-img img{ position:relative; z-index:1; width:100%; height:100%; object-fit:cover; display:block; }
+  .card-img .fallback{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:62px;
+    background: radial-gradient(420px 200px at 20% 0%, rgba(0,149,246,.16), transparent 60%), radial-gradient(420px 220px at 85% 100%, rgba(168,85,247,.14), transparent 60%), linear-gradient(135deg,#1c1c1f,#0e0e10); }
+  .chip{ position:absolute; top:12px; left:12px; z-index:2; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.14em; padding:5px 9px; border-radius:999px; color:#e4e4e7; background:rgba(9,9,11,.55); border:1px solid var(--border); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .chip.new{ left:auto; right:12px; color:#052e12; background:var(--green); border-color:var(--green); font-weight:500; }
+  .card-bar{ padding:14px 17px 15px; background:rgba(255,255,255,.03); border-top:1px solid var(--border); }
+  .card-top{ display:flex; align-items:center; gap:12px; }
   .card-txt{ flex:1; min-width:0; }
-  .card-name{ font-size:17px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card-name{ font-size:17px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .card-desc{ margin-top:2px; font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .arrow{
-    width:38px; height:38px; flex:none; border-radius:12px;
-    background:#fafafa; color:#09090b; display:flex; align-items:center; justify-content:center;
-  }
+  .arrow{ width:38px; height:38px; flex:none; border-radius:12px; background:#fafafa; color:#09090b; display:flex; align-items:center; justify-content:center; }
   .arrow svg{ width:18px; height:18px; }
+  .meta{ display:flex; align-items:center; gap:8px; margin-top:11px; flex-wrap:wrap; }
+  .cat{ font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; padding:4px 9px; border-radius:999px; background:var(--glass2); border:1px solid var(--border); color:#d4d4d8; }
+  .st{ display:inline-flex; align-items:center; gap:6px; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .st i{ width:7px; height:7px; border-radius:50%; background:#71717a; }
+  .st.online{ color:#86efac; } .st.online i{ background:var(--green); }
+  .st.offline{ color:#fca5a5; } .st.offline i{ background:var(--red); }
+  .date{ margin-left:auto; font-family:'DM Mono',monospace; font-size:10px; color:#71717a; letter-spacing:.08em; }
 
-  .hint{
-    text-align:center; color:var(--muted); font-size:13px; line-height:1.6;
-    border:1px dashed rgba(255,255,255,.16); border-radius:16px; padding:14px 16px; margin-bottom:18px;
-  }
+  /* grid view */
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .grid .card{ margin-bottom:0; }
+  .grid .card-img{ aspect-ratio:16/10; }
+  .grid .card-img .fallback{ font-size:44px; }
+  .grid .card-name{ font-size:14px; }
+  .grid .card-desc{ display:none; }
+  .grid .date{ display:none; }
+  @media (max-width:400px){ .grid{ grid-template-columns:1fr; } .grid .card-desc{ display:block; } }
+
+  .hint{ text-align:center; color:var(--muted); font-size:13px; line-height:1.6; border:1px dashed rgba(255,255,255,.16); border-radius:16px; padding:14px 16px; margin-bottom:16px; }
   .empty{ text-align:center; color:var(--muted); padding:44px 10px; font-size:14px; line-height:1.7; }
   .loading{ text-align:center; color:var(--muted); padding:44px 10px; font-family:'DM Mono',monospace; font-size:12px; letter-spacing:.2em; }
 
   footer{ position:fixed; left:0; right:0; bottom:14px; display:flex; justify-content:center; pointer-events:none; z-index:30; }
-  .pill{
-    display:inline-flex; align-items:center; gap:7px; pointer-events:auto;
-    background:rgba(24,24,27,.8); border:1px solid var(--border); border-radius:999px;
-    padding:9px 16px; font-size:13px; font-weight:700;
-    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
-    box-shadow:0 12px 28px rgba(0,0,0,.4);
-  }
-  .pill .tick{ width:15px; height:15px; }
+  .pill{ display:inline-flex; align-items:center; gap:7px; pointer-events:auto; background:rgba(24,24,27,.82); border:1px solid var(--border); border-radius:999px; padding:9px 16px; font-size:13px; font-weight:700; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:0 12px 28px rgba(0,0,0,.4); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="brand">Dev Ahmad
-      <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0095F6" d="M12 1.7l2.6 2.1 3.3-.3 1.1 3.1 3.1 1.1-.3 3.3 2.1 2.6-2.1 2.6.3 3.3-3.1 1.1-1.1 3.1-3.3-.3L12 24.3l-2.6-2.1-3.3.3-1.1-3.1-3.1-1.1.3-3.3L.1 12 2.2 9.4 1.9 6.1 5 5l1.1-3.1 3.3.3z" transform="scale(0.92) translate(1 0)"/><path fill="#fff" d="M10.8 16.2l-3.2-3.2 1.5-1.5 1.7 1.7 5-5 1.5 1.5z"/></svg>
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">🧰</div>
+      <div class="bt">
+        <b>Dev Ahmad <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0095F6" d="M12 1.7l2.6 2.1 3.3-.3 1.1 3.1 3.1 1.1-.3 3.3 2.1 2.6-2.1 2.6.3 3.3-3.1 1.1-1.1 3.1-3.3-.3L12 24.3l-2.6-2.1-3.3.3-1.1-3.1-3.1-1.1.3-3.3L.1 12 2.2 9.4 1.9 6.1 5 5l1.1-3.1 3.3.3z" transform="scale(0.92) translate(1 0)"/><path fill="#fff" d="M10.8 16.2l-3.2-3.2 1.5-1.5 1.7 1.7 5-5 1.5 1.5z"/></svg></b>
+        <span>Toolkit App</span>
+      </div>
     </div>
+    <div class="live"><i></i>LIVE</div>
+  </div>
+
+  <div class="hero">
     <div class="logo">🧰</div>
     <h1>TOOLKIT</h1>
     <p class="tag">All your tools in one place — tap any card to open the tool.</p>
-    <div class="count" id="count"></div>
-  </header>
-
-  <div class="search">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#fafafa" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
-    <input id="q" type="search" placeholder="Search tools…" autocomplete="off">
   </div>
 
+  <div class="stats">
+    <div class="stat"><div class="v" id="stTotal">—</div><div class="k">Total Tools</div></div>
+    <div class="stat"><div class="v" id="stCats">—</div><div class="k">Categories</div></div>
+    <div class="stat"><div class="v" id="stOnline">—</div><div class="k">Online</div></div>
+    <div class="stat"><div class="v" id="stNew">—</div><div class="k">New · 7 days</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fafafa" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      <input id="q" type="search" placeholder="Search tools…" autocomplete="off">
+    </div>
+    <select class="sel" id="sort">
+      <option value="new">Newest</option>
+      <option value="old">Oldest</option>
+      <option value="az">Name A–Z</option>
+    </select>
+    <button class="viewbtn" id="viewBtn" title="Switch view">
+      <svg id="viewIco" viewBox="0 0 24 24" fill="none" stroke="#fafafa" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    </button>
+  </div>
+
+  <div class="chips" id="chips"></div>
   <div id="list"><div class="loading">LOADING TOOLS…</div></div>
 
   <footer>
@@ -149,49 +165,87 @@
 
 <script>
   const SAMPLES = [
-    { name:'PixelLab Fonts', desc:'3K+ stylish fonts for PixelLab editing', emoji:'🔤', sample:true },
-    { name:'Stylish DP Maker', desc:'Make stylish name DP in one tap', emoji:'🎨', sample:true },
-    { name:'Image to Link', desc:'Upload any image and get a direct link', emoji:'🔗', sample:true },
-    { name:'Voice Changer', desc:'Change your voice with fun effects', emoji:'🎙️', sample:true },
-    { name:'Song Downloader', desc:'Download songs free, fast and simple', emoji:'🎵', sample:true }
+    { name:'PixelLab Fonts', desc:'3K+ stylish fonts for PixelLab editing', cat:'Editing', emoji:'🔤', sample:true, addedAt:Date.now() },
+    { name:'Stylish DP Maker', desc:'Make stylish name DP in one tap', cat:'Editing', emoji:'🎨', sample:true, addedAt:Date.now() },
+    { name:'Image to Link', desc:'Upload any image and get a direct link', cat:'Tools', emoji:'🔗', sample:true, addedAt:Date.now() },
+    { name:'Voice Changer', desc:'Change your voice with fun effects', cat:'Audio', emoji:'🎙️', sample:true, addedAt:Date.now() },
+    { name:'Song Downloader', desc:'Download songs free, fast and simple', cat:'Audio', emoji:'🎵', sample:true, addedAt:Date.now() }
   ];
-  let tools = [], showingSamples = false;
+  let tools = [], showingSamples = false, statusMap = null, activeCat = 'All', view = 'list';
   const listEl = document.getElementById('list');
-  const countEl = document.getElementById('count');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const isNew = t => t.addedAt && (Date.now() - t.addedAt) < 7 * 24 * 3600 * 1000;
+  const fmtDate = ts => { try { return new Date(ts).toLocaleDateString('en-GB', { day:'2-digit', month:'short' }); } catch(e){ return ''; } };
 
+  function statusHtml(t){
+    if (t.sample) return '<span class="st"><i></i>Sample</span>';
+    if (!statusMap) return '<span class="st"><i></i>Checking</span>';
+    const on = statusMap[t.url];
+    return on === true ? '<span class="st online"><i></i>Online</span>'
+         : on === false ? '<span class="st offline"><i></i>Offline</span>'
+         : '<span class="st"><i></i>Checking</span>';
+  }
   function card(t){
-    const img = t.img
-      ? '<img src="' + esc(t.img) + '" alt="" loading="lazy" onerror="this.remove()">'
-      : '';
+    const img = t.img ? '<img src="' + esc(t.img) + '" alt="" loading="lazy" onerror="this.remove()">' : '';
     const inner =
-      '<div class="card-img">' + (t.sample ? '<span class="chip">SAMPLE</span>' : '') +
-        '<div class="fallback">' + esc(t.emoji || '🧰') + '</div>' + img +
-      '</div>' +
-      '<div class="card-bar"><div class="card-txt">' +
+      '<div class="card-img">' + (t.sample ? '<span class="chip">SAMPLE</span>' : '') + (isNew(t) && !t.sample ? '<span class="chip new">NEW</span>' : '') +
+        '<div class="fallback">' + esc(t.emoji || '🧰') + '</div>' + img + '</div>' +
+      '<div class="card-bar"><div class="card-top"><div class="card-txt">' +
         '<div class="card-name">' + esc(t.name) + '</div>' +
         (t.desc ? '<div class="card-desc">' + esc(t.desc) + '</div>' : '') +
-      '</div><div class="arrow">' + arrow + '</div></div>';
+      '</div><div class="arrow">' + arrow + '</div></div>' +
+      '<div class="meta"><span class="cat">' + esc(t.cat || 'Tools') + '</span>' + statusHtml(t) +
+        (t.addedAt ? '<span class="date">' + fmtDate(t.addedAt) + '</span>' : '') + '</div></div>';
     if (t.sample) return '<div class="card">' + inner + '</div>';
     return '<a class="card" href="' + esc(t.url) + '" target="_blank" rel="noopener">' + inner + '</a>';
   }
-
-  function render(){
-    const q = document.getElementById('q').value.trim().toLowerCase();
+  function cats(){
     const src = showingSamples ? SAMPLES : tools;
-    const rows = src.filter(t => !q || (t.name + ' ' + (t.desc || '')).toLowerCase().includes(q));
-    countEl.innerHTML = '<b>' + src.length + '</b> tools';
-    if (!rows.length){
-      listEl.innerHTML = '<div class="empty">No tools found.<br>Try a different search.</div>';
-      return;
-    }
+    return ['All', ...new Set(src.map(t => t.cat || 'Tools'))];
+  }
+  function renderChips(){
+    document.getElementById('chips').innerHTML = cats().map(c =>
+      '<button class="fchip' + (c === activeCat ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('');
+  }
+  function renderStats(){
+    const src = showingSamples ? SAMPLES : tools;
+    document.getElementById('stTotal').textContent = src.length;
+    document.getElementById('stCats').textContent = new Set(src.map(t => t.cat || 'Tools')).size;
+    document.getElementById('stNew').textContent = src.filter(isNew).length;
+    if (showingSamples){ document.getElementById('stOnline').innerHTML = '—'; return; }
+    if (!statusMap){ document.getElementById('stOnline').innerHTML = '…'; return; }
+    const on = tools.filter(t => statusMap[t.url] === true).length;
+    document.getElementById('stOnline').innerHTML = on + '<small>/' + tools.length + '</small>';
+  }
+  function render(){
+    renderChips(); renderStats();
+    const q = document.getElementById('q').value.trim().toLowerCase();
+    const src = (showingSamples ? SAMPLES : tools).slice();
+    const sort = document.getElementById('sort').value;
+    if (sort === 'new') src.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+    if (sort === 'old') src.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+    if (sort === 'az') src.sort((a, b) => a.name.localeCompare(b.name));
+    const rows = src.filter(t => (activeCat === 'All' || (t.cat || 'Tools') === activeCat) && (!q || (t.name + ' ' + (t.desc || '') + ' ' + (t.cat || '')).toLowerCase().includes(q)));
+    if (!rows.length){ listEl.className = ''; listEl.innerHTML = '<div class="empty">No tools found.<br>Try a different search or category.</div>'; return; }
+    listEl.className = view === 'grid' ? 'grid' : '';
     listEl.innerHTML =
       (showingSamples ? '<div class="hint">These are <b>sample cards</b> to show the design.<br>Add your own tools from the admin page — the samples disappear on their own.</div>' : '') +
       rows.map(card).join('');
   }
-
   document.getElementById('q').addEventListener('input', render);
+  document.getElementById('sort').addEventListener('change', render);
+  document.getElementById('chips').addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    activeCat = b.dataset.cat; render();
+  });
+  document.getElementById('viewBtn').addEventListener('click', () => {
+    view = view === 'list' ? 'grid' : 'list';
+    document.getElementById('viewIco').innerHTML = view === 'grid'
+      ? '<path d="M4 6h16M4 12h16M4 18h16"/>'
+      : '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>';
+    render();
+  });
 
   fetch('/api/tools', { cache:'no-store' })
     .then(r => r.json())
@@ -199,6 +253,12 @@
       tools = Array.isArray(d.tools) ? d.tools : [];
       showingSamples = tools.length === 0;
       render();
+      if (!showingSamples) {
+        fetch('/api/status', { cache:'no-store' })
+          .then(r => r.json())
+          .then(s => { statusMap = s.status || {}; render(); })
+          .catch(() => {});
+      }
     })
     .catch(() => { showingSamples = true; render(); });
 </script>

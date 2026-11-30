@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Admin — Toolkit App</title>
+<title>Admin Panel — Toolkit App</title>
 <meta name="theme-color" content="#0c0c0d">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,101 +11,162 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  :root{ --bg:#0c0c0d; --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.07); --border:rgba(255,255,255,.1); --text:#fafafa; --muted:#a1a1aa; --red:#f87171; }
+  :root{ --bg:#0c0c0d; --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.07); --border:rgba(255,255,255,.1); --text:#fafafa; --muted:#a1a1aa; --green:#22c55e; --red:#f87171; }
   body{ background:var(--bg); color:var(--text); font-family:'DM Sans',system-ui,sans-serif; min-height:100vh; }
   body::before{ content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
     background: radial-gradient(560px 380px at 12% -6%, rgba(0,149,246,.12), transparent 65%), radial-gradient(640px 420px at 88% 4%, rgba(168,85,247,.09), transparent 65%); }
-  .wrap{ max-width:680px; margin:0 auto; padding:26px 16px 60px; }
-  h1{ font-size:26px; font-weight:900; letter-spacing:.08em; }
-  .sub{ color:var(--muted); font-size:13px; margin-top:5px; }
+  .wrap{ max-width:720px; margin:0 auto; padding:20px 16px 70px; }
+  .mono{ font-family:'DM Mono',monospace; }
   a{ color:#7dd3fc; }
-  .panel{ background:var(--glass); border:1px solid var(--border); border-radius:20px; padding:18px; margin-top:18px; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
-  label{ display:block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:13px 0 6px; }
-  label:first-of-type{ margin-top:0; }
-  input{ width:100%; background:rgba(9,9,11,.55); border:1px solid var(--border); border-radius:12px; color:var(--text); font-family:inherit; font-size:15px; padding:12px 14px; outline:none; }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .topbar h1{ font-size:24px; font-weight:900; letter-spacing:.1em; }
+  .topbar .sub{ color:var(--muted); font-size:12.5px; margin-top:3px; }
+  .live{ display:inline-flex; align-items:center; gap:8px; padding:8px 13px; border-radius:999px; background:rgba(34,197,94,.09); border:1px solid rgba(34,197,94,.35); color:#86efac; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.18em; flex:none; }
+  .live i{ width:8px; height:8px; border-radius:50%; background:var(--green); animation:pulse 1.8s infinite; }
+  @keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(34,197,94,.45);} 70%{ box-shadow:0 0 0 8px rgba(34,197,94,0);} 100%{ box-shadow:0 0 0 0 rgba(34,197,94,0);} }
+  .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px; }
+  .stat{ background:var(--glass); border:1px solid var(--border); border-radius:18px; padding:14px 12px; text-align:center; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+  .stat .v{ font-size:22px; font-weight:900; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat .k{ margin-top:4px; font-family:'DM Mono',monospace; font-size:9.5px; letter-spacing:.16em; color:var(--muted); text-transform:uppercase; }
+  .panel{ background:var(--glass); border:1px solid var(--border); border-radius:20px; padding:18px; margin-top:16px; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+  .panel h2{ font-size:13px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; margin-bottom:6px; }
+  label{ display:block; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:13px 0 6px; }
+  input[type=text], input[type=url], input[type=password], input[type=search]{ width:100%; background:rgba(9,9,11,.55); border:1px solid var(--border); border-radius:12px; color:var(--text); font-family:inherit; font-size:15px; padding:12px 14px; outline:none; }
   input:focus{ border-color:rgba(255,255,255,.3); }
-  .row2{ display:grid; grid-template-columns:86px 1fr; gap:12px; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .row3{ display:grid; grid-template-columns:86px 1fr; gap:12px; }
+  @media (max-width:520px){ .row2{ grid-template-columns:1fr; } }
   button{ font-family:inherit; cursor:pointer; border:none; border-radius:12px; font-weight:700; font-size:14px; padding:12px 18px; }
+  button:disabled{ opacity:.35; cursor:default; }
   .btn-white{ background:#fafafa; color:#09090b; width:100%; margin-top:16px; }
   .btn-ghost{ background:var(--glass2); color:var(--text); border:1px solid var(--border); padding:8px 12px; font-size:13px; border-radius:10px; }
   .btn-red{ background:rgba(248,113,113,.12); color:var(--red); border:1px solid rgba(248,113,113,.3); padding:8px 12px; font-size:13px; border-radius:10px; }
   .err{ color:var(--red); font-size:13px; margin-top:10px; min-height:18px; }
-  .status{ font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.14em; color:var(--muted); margin-top:12px; text-transform:uppercase; }
-  .tool{ display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid rgba(255,255,255,.06); }
+  .statusline{ font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.12em; color:var(--muted); margin-top:12px; text-transform:uppercase; }
+  .tool{ display:flex; align-items:center; gap:12px; padding:12px 2px; border-bottom:1px solid rgba(255,255,255,.06); }
   .tool:last-child{ border-bottom:none; }
-  .tool .em{ font-size:24px; width:42px; height:42px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--glass2); border:1px solid var(--border); border-radius:12px; }
+  .tool .thumb{ width:46px; height:46px; flex:none; border-radius:13px; overflow:hidden; background:var(--glass2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:22px; position:relative; }
+  .tool .thumb img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .tool .info{ flex:1; min-width:0; }
-  .tool .nm{ font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .tool .lk{ font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tool .nm{ font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:8px; }
+  .dot{ width:7px; height:7px; border-radius:50%; background:#71717a; flex:none; display:inline-block; }
+  .dot.on{ background:var(--green); } .dot.off{ background:var(--red); }
+  .tool .lk{ font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+  .tool .meta{ font-family:'DM Mono',monospace; font-size:10px; color:#71717a; letter-spacing:.08em; margin-top:3px; text-transform:uppercase; }
   .tool .acts{ display:flex; gap:6px; flex:none; }
   .tool .acts button{ padding:7px 10px; }
+  .actions-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .actions-row button, .actions-row label.btn{ flex:1; text-align:center; }
+  label.btn{ font-family:inherit; cursor:pointer; border-radius:12px; font-weight:700; font-size:13px; padding:9px 12px; margin:0; text-transform:none; letter-spacing:0; color:var(--text); }
   .hidden{ display:none !important; }
-  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px); background:rgba(24,24,27,.92); border:1px solid var(--border); color:var(--text); padding:11px 18px; border-radius:999px; font-size:13.5px; font-weight:700; opacity:0; pointer-events:none; transition:all .25s ease; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); z-index:50; box-shadow:0 14px 30px rgba(0,0,0,.45); }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .searchrow{ margin-bottom:6px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <!-- gate -->
   <div id="gate">
-    <h1>ADMIN</h1>
-    <p class="sub">Toolkit App — enter the admin key to manage tools.</p>
+    <div class="topbar">
+      <div>
+        <h1>ADMIN PANEL</h1>
+        <p class="sub">Toolkit App — sign in to manage tools.</p>
+      </div>
+      <div class="live"><i></i>LIVE</div>
+    </div>
     <div class="panel">
       <label for="key">Admin key</label>
       <input id="key" type="password" placeholder="Admin key" autocomplete="current-password">
-      <button class="btn-white" id="unlock">Unlock</button>
+      <button class="btn-white" id="unlock">Unlock panel</button>
       <div class="err" id="gateErr"></div>
     </div>
-    <p class="sub" style="margin-top:14px"><a href="/">← Back to site</a></p>
+    <p class="sub" style="margin-top:14px; color:var(--muted); font-size:13px"><a href="/">← Back to site</a></p>
   </div>
 
   <!-- manager -->
   <div id="mgr" class="hidden">
     <div class="topbar">
       <div>
-        <h1>TOOLS</h1>
-        <p class="sub">Add a tool and it goes live for everyone.</p>
+        <h1>ADMIN PANEL</h1>
+        <p class="sub">Toolkit App — tools go live for everyone the moment you save.</p>
       </div>
-      <a href="/" class="btn-ghost" style="text-decoration:none">View site</a>
+      <div style="display:flex; gap:8px; align-items:center; flex:none">
+        <div class="live"><i></i>LIVE</div>
+        <a href="/" class="btn-ghost" style="text-decoration:none">View site</a>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="v" id="stTotal">0</div><div class="k">Total Tools</div></div>
+      <div class="stat"><div class="v" id="stCats">0</div><div class="k">Categories</div></div>
+      <div class="stat"><div class="v" id="stSaved">—</div><div class="k">Last Saved</div></div>
     </div>
 
     <div class="panel">
+      <h2 id="formTitle">Add a tool</h2>
       <label for="fName">Tool name *</label>
       <input id="fName" type="text" placeholder="e.g. Image to Link" maxlength="60">
       <label for="fDesc">Short description</label>
       <input id="fDesc" type="text" placeholder="e.g. Upload an image, get a direct link" maxlength="160">
       <div class="row2">
         <div>
-          <label for="fEmoji">Emoji</label>
-          <input id="fEmoji" type="text" placeholder="🧰" maxlength="8">
+          <label for="fCat">Category</label>
+          <input id="fCat" type="text" placeholder="e.g. Editing" maxlength="30" list="catList">
+          <datalist id="catList"></datalist>
         </div>
         <div>
           <label for="fImg">Card image URL (optional)</label>
           <input id="fImg" type="url" placeholder="https://…">
         </div>
       </div>
-      <label for="fUrl">Tool link *</label>
-      <input id="fUrl" type="url" placeholder="https://…">
+      <div class="row3">
+        <div>
+          <label for="fEmoji">Emoji</label>
+          <input id="fEmoji" type="text" placeholder="🧰" maxlength="8">
+        </div>
+        <div>
+          <label for="fUrl">Tool link *</label>
+          <input id="fUrl" type="url" placeholder="https://…">
+        </div>
+      </div>
       <button class="btn-white" id="addBtn">Add tool</button>
+      <button class="btn-ghost hidden" id="cancelEdit" style="width:100%; margin-top:8px">Cancel edit</button>
       <div class="err" id="formErr"></div>
-      <div class="status" id="status"></div>
+      <div class="statusline" id="status"></div>
     </div>
 
     <div class="panel">
+      <h2>All tools</h2>
+      <div class="searchrow">
+        <input id="admQ" type="search" placeholder="Search tools…" autocomplete="off">
+      </div>
       <div id="list"></div>
-      <div class="sub" id="emptyNote">No tools yet — add your first one above.</div>
+      <div class="sub" id="emptyNote" style="color:var(--muted); font-size:13px">No tools yet — add your first one above.</div>
+      <div class="actions-row">
+        <button class="btn-ghost" id="exportBtn">Export JSON</button>
+        <label class="btn btn-ghost" for="importFile">Import JSON</label>
+        <input id="importFile" type="file" accept="application/json" class="hidden">
+        <button class="btn-red" id="clearBtn">Clear all</button>
+      </div>
     </div>
   </div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
   const store = {
     get(){ try { return sessionStorage.getItem('tkapp_key') || ''; } catch(e){ return ''; } },
     set(v){ try { sessionStorage.setItem('tkapp_key', v); } catch(e){} }
   };
-  let key = store.get(), tools = [], editingId = null;
+  let key = store.get(), tools = [], editingId = null, statusMap = null, lastSaved = null;
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
+  let toastTimer = null;
+  function toast(msg){
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
   async function api(body){
     const r = await fetch('/api/tools', { method:'POST', headers:{ 'Content-Type':'application/json', 'x-admin-key': key }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error(r.status === 401 ? 'Wrong admin key' : 'Server error ' + r.status);
@@ -116,56 +177,108 @@
     const d = await r.json();
     tools = Array.isArray(d.tools) ? d.tools : [];
     render();
+    fetch('/api/status', { cache:'no-store' }).then(r => r.json()).then(s => { statusMap = s.status || {}; render(); }).catch(() => {});
   }
   async function save(){
     $('status').textContent = 'Saving…';
-    try { await api({ tools }); $('status').textContent = 'Saved — live for everyone ✓'; }
-    catch(e){ $('status').textContent = 'Save failed: ' + e.message; }
+    try {
+      await api({ tools });
+      lastSaved = new Date();
+      $('status').textContent = 'Saved — live for everyone ✓';
+      toast('Saved — live for everyone ✓');
+      render();
+    } catch(e){ $('status').textContent = 'Save failed: ' + e.message; toast('Save failed'); }
+  }
+  function dotHtml(t){
+    if (!statusMap) return '<span class="dot"></span>';
+    return statusMap[t.url] === true ? '<span class="dot on"></span>' : statusMap[t.url] === false ? '<span class="dot off"></span>' : '<span class="dot"></span>';
   }
   function render(){
+    $('stTotal').textContent = tools.length;
+    $('stCats').textContent = new Set(tools.map(t => t.cat || 'Tools')).size;
+    $('stSaved').textContent = lastSaved ? lastSaved.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }) : '—';
+    $('catList').innerHTML = [...new Set(tools.map(t => t.cat || 'Tools'))].map(c => '<option value="' + esc(c) + '">').join('');
+    const q = $('admQ').value.trim().toLowerCase();
+    const rows = tools.map((t, i) => ({ t, i })).filter(({ t }) => !q || (t.name + ' ' + (t.cat || '') + ' ' + t.url).toLowerCase().includes(q));
     $('emptyNote').style.display = tools.length ? 'none' : 'block';
-    $('list').innerHTML = tools.map((t, i) =>
-      '<div class="tool"><div class="em">' + esc(t.emoji || '🧰') + '</div>' +
-      '<div class="info"><div class="nm">' + esc(t.name) + '</div><div class="lk">' + esc(t.url) + '</div></div>' +
+    $('list').innerHTML = rows.map(({ t, i }) =>
+      '<div class="tool"><div class="thumb">' + esc(t.emoji || '🧰') + (t.img ? '<img src="' + esc(t.img) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</div>' +
+      '<div class="info"><div class="nm">' + dotHtml(t) + esc(t.name) + '</div><div class="lk">' + esc(t.url) + '</div>' +
+      '<div class="meta">' + esc(t.cat || 'Tools') + (t.addedAt ? ' · ' + new Date(t.addedAt).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) : '') + '</div></div>' +
       '<div class="acts">' +
         '<button class="btn-ghost" data-act="up" data-i="' + i + '" ' + (i === 0 ? 'disabled' : '') + '>↑</button>' +
         '<button class="btn-ghost" data-act="down" data-i="' + i + '" ' + (i === tools.length - 1 ? 'disabled' : '') + '>↓</button>' +
         '<button class="btn-ghost" data-act="edit" data-i="' + i + '">Edit</button>' +
         '<button class="btn-red" data-act="del" data-i="' + i + '">Delete</button>' +
-      '</div></div>').join('');
+      '</div></div>').join('') || (tools.length ? '<div style="color:var(--muted); font-size:13px; padding:10px 2px">No tools match your search.</div>' : '');
   }
+  $('admQ').addEventListener('input', render);
   $('list').addEventListener('click', async e => {
     const b = e.target.closest('button[data-act]');
-    if (!b) return;
+    if (!b || b.disabled) return;
     const i = Number(b.dataset.i), act = b.dataset.act;
-    if (act === 'del'){ tools.splice(i, 1); }
+    if (act === 'del'){ if (!confirm('Delete "' + tools[i].name + '"?')) return; tools.splice(i, 1); }
     else if (act === 'up'){ const t = tools[i]; tools[i] = tools[i-1]; tools[i-1] = t; }
     else if (act === 'down'){ const t = tools[i]; tools[i] = tools[i+1]; tools[i+1] = t; }
     else if (act === 'edit'){
       const t = tools[i];
       editingId = t.id;
-      $('fName').value = t.name || ''; $('fDesc').value = t.desc || '';
+      $('fName').value = t.name || ''; $('fDesc').value = t.desc || ''; $('fCat').value = t.cat || '';
       $('fEmoji').value = t.emoji || ''; $('fImg').value = t.img || ''; $('fUrl').value = t.url || '';
-      $('addBtn').textContent = 'Save changes';
+      $('addBtn').textContent = 'Save changes'; $('formTitle').textContent = 'Edit tool';
+      $('cancelEdit').classList.remove('hidden');
       window.scrollTo({ top:0, behavior:'smooth' });
       return;
     }
     render(); save();
   });
+  function resetForm(){
+    editingId = null;
+    $('fName').value = $('fDesc').value = $('fCat').value = $('fEmoji').value = $('fImg').value = $('fUrl').value = '';
+    $('addBtn').textContent = 'Add tool'; $('formTitle').textContent = 'Add a tool';
+    $('cancelEdit').classList.add('hidden');
+  }
+  $('cancelEdit').addEventListener('click', resetForm);
   $('addBtn').addEventListener('click', async () => {
     const name = $('fName').value.trim(), url = $('fUrl').value.trim();
     if (!name || !/^https?:\/\//i.test(url)){ $('formErr').textContent = 'Tool name and a valid link (https://…) are required.'; return; }
     $('formErr').textContent = '';
-    const data = { name, desc: $('fDesc').value.trim(), emoji: $('fEmoji').value.trim() || '🧰', img: $('fImg').value.trim(), url };
+    const data = { name, desc: $('fDesc').value.trim(), cat: $('fCat').value.trim() || 'Tools', emoji: $('fEmoji').value.trim() || '🧰', img: $('fImg').value.trim(), url };
     if (editingId){
       const t = tools.find(x => x.id === editingId);
       if (t) Object.assign(t, data);
-      editingId = null; $('addBtn').textContent = 'Add tool';
     } else {
-      tools.push(Object.assign({ id: 'tool-' + Date.now() }, data));
+      tools.push(Object.assign({ id: 'tool-' + Date.now(), addedAt: Date.now() }, data));
     }
-    $('fName').value = $('fDesc').value = $('fEmoji').value = $('fImg').value = $('fUrl').value = '';
-    render(); save();
+    resetForm(); render(); save();
+  });
+  $('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ tools }, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'toolkit-tools.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $('importFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      const arr = Array.isArray(d) ? d : d.tools;
+      if (!Array.isArray(arr)) throw new Error('bad file');
+      tools = arr.filter(t => t && t.name && t.url).map(t => ({
+        id: String(t.id || ('tool-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7))),
+        name: String(t.name).slice(0, 60), desc: String(t.desc || '').slice(0, 160),
+        cat: String(t.cat || 'Tools').slice(0, 30), emoji: String(t.emoji || '🧰').slice(0, 8),
+        img: /^https?:\/\//i.test(String(t.img || '')) ? String(t.img).slice(0, 500) : '',
+        url: String(t.url).slice(0, 1000), addedAt: Number(t.addedAt) || Date.now()
+      }));
+      render(); save(); toast('Imported ' + tools.length + ' tools');
+    } catch(err){ toast('Import failed — invalid file'); }
+    e.target.value = '';
+  });
+  $('clearBtn').addEventListener('click', async () => {
+    if (!tools.length) return;
+    if (!confirm('Delete ALL ' + tools.length + ' tools? This cannot be undone.')) return;
+    tools = []; resetForm(); render(); save();
   });
   async function unlock(k){
     key = k;
